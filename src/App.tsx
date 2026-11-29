@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import confetti from 'canvas-confetti'
 import {
   Gift as GiftIcon, Heart, Sparkles, CalendarDays, ArrowDown, Share2, Search,
   LockKeyhole, X, Plus, Pencil, Trash2, Check, ShoppingBag, PartyPopper,
-  BookOpen, Shirt, Monitor, Flower2, Compass, Star, LogOut, RefreshCw
+  BookOpen, Shirt, Monitor, Flower2, Compass, LogOut, RefreshCw
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
-import type { Gift, GiftCategory, GiftStatus, Reservation } from './types'
+import type { Gift, GiftCategory, Reservation } from './types'
 
 const categories: GiftCategory[] = ['Tecnologia', 'Moda', 'Beleza', 'Livros', 'Decoração', 'Experiências', 'Outros']
 const categoryIcons: Record<GiftCategory, typeof GiftIcon> = {
@@ -29,7 +30,6 @@ function App() {
   const [adminOpen, setAdminOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [session, setSession] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
   const [adminBusy, setAdminBusy] = useState(false)
   const [reservations, setReservations] = useState<Reservation[]>([])
@@ -62,14 +62,12 @@ function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'gifts' }, () => { void loadGifts() })
       .subscribe()
     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, currentSession) => {
-      setSession(Boolean(currentSession))
       if (!currentSession) { setIsAdmin(false); setReservations([]); return }
       const { data } = await supabase.rpc('is_admin')
       setIsAdmin(Boolean(data))
     })
     void supabase.auth.getSession().then(async ({ data }) => {
-      setSession(Boolean(data.session))
-      if (data.session) {
+        if (data.session) {
         const { data: admin } = await supabase.rpc('is_admin')
         setIsAdmin(Boolean(admin))
       }
@@ -95,7 +93,7 @@ function App() {
   const availableCount = gifts.filter(g => g.status === 'available').length
   const reservedCount = gifts.filter(g => g.status === 'reserved').length
 
-  async function reserveGift(event: React.FormEvent) {
+  async function reserveGift(event: FormEvent) {
     event.preventDefault()
     if (!supabase || !selectedGift) return
     setGuestBusy(true)
@@ -109,7 +107,7 @@ function App() {
     void loadGifts()
   }
 
-  async function signIn(event: React.FormEvent) {
+  async function signIn(event: FormEvent) {
     event.preventDefault()
     if (!supabase) return
     setAdminBusy(true)
@@ -125,7 +123,6 @@ function App() {
   async function signOut() {
     await supabase?.auth.signOut()
     setIsAdmin(false)
-    setSession(false)
   }
 
   async function releaseGift(giftId: string) {
@@ -142,7 +139,7 @@ function App() {
     else { notify('Presente marcado como comprado!'); void loadGifts() }
   }
 
-  async function saveGift(event: React.FormEvent<HTMLFormElement>) {
+  async function saveGift(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase || !isAdmin) return
     const form = new FormData(event.currentTarget)
@@ -177,7 +174,7 @@ function App() {
     } catch { /* compartilhamento cancelado pelo usuário */ }
   }
 
-  const modal = (children: React.ReactNode, close: () => void) => (
+  const modal = (children: ReactNode, close: () => void) => (
     <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={e => { if (e.target === e.currentTarget) close() }}>
       <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl sm:p-8">
         <button onClick={close} aria-label="Fechar" className="absolute right-4 top-4 rounded-full bg-[#fff4f1] p-2 text-[#745b67] hover:bg-[#f8e5e5]"><X size={18} /></button>
