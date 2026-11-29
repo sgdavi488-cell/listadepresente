@@ -46,9 +46,10 @@ Requisitos: Node.js 20 ou superior e um projeto Supabase.
 1. Instale as dependências: `npm install`.
 2. Copie `.env.example` para `.env`.
 3. Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
-4. Execute `supabase/schema.sql` no SQL Editor do Supabase.\n5. Execute, em seguida, todas as migrations de `supabase/migrations/` em ordem alfabética. A migration `202611290001_hardening_and_birthday_settings.sql` adiciona timestamps, configurações do aniversário e trilha privada de auditoria.\n6. Crie o usuário administrativo em Supabase > Authentication > Users.
-5. Crie o usuário administrativo em Supabase > Authentication > Users.
-6. Cadastre o UUID desse usuário na tabela `public.admin_users`:
+4. Execute `supabase/schema.sql` no SQL Editor do Supabase.
+5. Execute, em seguida, todas as migrations de `supabase/migrations/` em ordem alfabética. A migration `202611290001_hardening_and_birthday_settings.sql` adiciona timestamps, configurações do aniversário e trilha privada de auditoria.
+6. Crie o usuário administrativo em Supabase > Authentication > Users.
+7. Cadastre o UUID desse usuário na tabela `public.admin_users`:
 
    ```sql
    insert into public.admin_users (user_id)
