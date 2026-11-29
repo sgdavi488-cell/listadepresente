@@ -26,6 +26,16 @@ create table if not exists public.gift_reservations (
   created_at timestamptz not null default now()
 );
 
+-- Privilégios explícitos: RLS continua sendo a camada de autorização.
+grant usage on schema public to anon, authenticated;
+revoke all on public.admin_users from anon, authenticated;
+grant select on public.admin_users to authenticated;
+revoke all on public.gifts from anon, authenticated;
+grant select on public.gifts to anon, authenticated;
+grant insert, update, delete on public.gifts to authenticated;
+revoke all on public.gift_reservations from anon, authenticated;
+grant select, delete on public.gift_reservations to authenticated;
+
 create or replace function public.is_admin()
 returns boolean
 language sql stable security definer
