@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: 'DM Sans', sans-serif; color: #352c32; background: #fffaf8; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+::selection { background: #f7cbd5; color: #442d39; }
+.container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.display { font-family: 'Playfair Display', Georgia, serif; }
+.soft-shadow { box-shadow: 0 16px 50px rgba(94, 61, 75, .08); }
+.gift-card { transition: transform .25s ease, box-shadow .25s ease; }
+.gift-card:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(94, 61, 75, .12); }
+.fade-up { animation: fadeUp .55s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.float { animation: float 5s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+.modal-backdrop { background: rgba(49, 34, 43, .45); backdrop-filter: blur(5px); }
+input:focus, textarea:focus, select:focus { outline: 3px solid rgba(219, 153, 174, .24); border-color: #d99aae !important; }
