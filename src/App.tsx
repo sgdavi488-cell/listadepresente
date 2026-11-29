@@ -7,7 +7,7 @@ import {
   BookOpen, Shirt, Monitor, Flower2, Compass, LogOut, RefreshCw
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
-import type { Gift, GiftCategory, Reservation } from './types'
+import type { Gift, GiftCategory, GiftStatus, Reservation } from './types'
 
 const categories: GiftCategory[] = ['Tecnologia', 'Moda', 'Beleza', 'Livros', 'Decoração', 'Experiências', 'Outros']
 const categoryIcons: Record<GiftCategory, typeof GiftIcon> = {
@@ -58,22 +58,23 @@ function App() {
   useEffect(() => {
     void loadGifts()
     if (!supabase) return
-    const channel = supabase.channel('public-gift-updates')
+    const client = supabase
+    const channel = client.channel('public-gift-updates')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'gifts' }, () => { void loadGifts() })
       .subscribe()
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, currentSession) => {
+    const { data: listener } = client.auth.onAuthStateChange(async (_event, currentSession) => {
       if (!currentSession) { setIsAdmin(false); setReservations([]); return }
-      const { data } = await supabase.rpc('is_admin')
+      const { data } = await client.rpc('is_admin')
       setIsAdmin(Boolean(data))
     })
-    void supabase.auth.getSession().then(async ({ data }) => {
+    void client.auth.getSession().then(async ({ data }) => {
         if (data.session) {
-        const { data: admin } = await supabase.rpc('is_admin')
+        const { data: admin } = await client.rpc('is_admin')
         setIsAdmin(Boolean(admin))
       }
     })
     return () => {
-      void supabase.removeChannel(channel)
+      void client.removeChannel(channel)
       listener.subscription.unsubscribe()
     }
   }, [loadGifts])
