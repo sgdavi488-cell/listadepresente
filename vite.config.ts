@@ -1,9 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// O GitHub Pages publica este repositório em /listadepresente/,
-// enquanto hospedagens como Vercel servem o site na raiz do domínio.
+// O GitHub Pages hospeda o projeto em um subdiretório com o nome do repositório.
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS === 'true' ? '/listadepresente/' : '/',
+  base: '/listadepresente/',
   plugins: [react()],
 })
